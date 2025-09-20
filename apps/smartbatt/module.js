@@ -84,6 +84,20 @@
         reason: reason
       });
     }
+    clearInterval(interval)
+    if(data.totalCycles<=200){
+      //5m intervals
+      interval=setInterval(recordBattery, 600000);
+    }else if(data.totalCycles<=300){
+      //30m intervals
+      interval=setInterval(recordBattery, 1800000);
+    }else if(data.totalCycles<=500){
+      //1h intervals
+      interval=setInterval(recordBattery, 3600000);
+    }else {
+      //3h intervals
+      interval=setInterval(recordBattery, 10800000);
+    }
   }
 
   function weightedAverage(oldValue, oldWeight, newValue, newWeight) {
@@ -105,7 +119,7 @@
 
 
   // Estimate hours remaining
-  function estimateBatteryLife() {
+  function getExportData() {
     let data = getData();
     var batt = E.getBattery();
     var hrsLeft = Math.abs(batt / data.avgBattDrainage);
@@ -114,7 +128,9 @@
       hrsLeft: hrsLeft,
       avgDrainage:data.avgBattDrainage,
       totalHours:data.totalHours,
-      cycles:data.totalCycles
+      cycles:data.totalCycles,
+      timeLastRecorded: data.timeLastRecorded,
+      battLastRecorded: data.battLastRecorded,
     };
   }
 
@@ -125,7 +141,7 @@
   // Expose public API
   exports.record = recordBattery;
   exports.deleteData = deleteData;
-  exports.get = estimateBatteryLife;
+  exports.get = getExportData;
   exports.changeInterval = function (newInterval) {
     clearInterval(interval);
     interval = setInterval(recordBattery, newInterval);
