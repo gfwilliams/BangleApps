@@ -5,14 +5,15 @@ var devices = {};
 //NRF.setAdvertising({},{name:"Off!"});
 function flashDevice(device) {
   print("reset...");
-  require("ble_simple_uart").write(device, `\x10reset();\n`).
+  return require("ble_simple_uart").write(device, `\x10reset();\n`).
   then( () => new Promise(r => {
     print('Wait...');
     setTimeout(r, 1000);
   })).
   then( function() {
     print('Upload code');
-    return require("ble_simple_uart").write(device, `\x10NRF.sleep();Terminal.setConsole(1);if (process.env.VERSION.replace(".",0).replace("v",".")<2.25) E.showMessage("OLD\\nFIRMWARE"); else if(require("Storage").list().length<10 || ((require("Storage").readJSON("boot.info",1)||{}).version < 0.65)){E.showMessage("Factory\\nReset...");Bangle.factoryReset(true);E.reboot();} else { require('Storage').writeJSON('welcome.json',{welcomed: false});E.showMessage("Loading Test...");Bangle.setPollInterval(800);Bangle.showTestScreen();}\n`);
+    let tz = require('Storage').readJSON('setting.json',1).timezone;
+    return require("ble_simple_uart").write(device, `\x10Terminal.setConsole(1);setTime(${getTime()});E.setTimeZone(${tz});(s=>s&&(s.timezone=${tz},require('Storage').write('setting.json',s)))(require('Storage').readJSON('setting.json',1));NRF.sleep();if (process.env.VERSION.replace(".",0).replace("v",".")<2.27) E.showMessage("OLD\\nFIRMWARE"); else if(require("Storage").list().length<10 || ((require("Storage").readJSON("boot.info",1)||{}).version < 0.65)){E.showMessage("Factory\\nReset...");Bangle.factoryReset(true);E.reboot();} else { require('Storage').writeJSON('welcome.json',{welcomed: false});E.showMessage("Loading Test...");Bangle.setPollInterval(800);Bangle.off=Bangle.softOff;Bangle.showTestScreen();}\n`);
   }).
   then( function() {
     print('Done!');
@@ -21,6 +22,7 @@ function flashDevice(device) {
   });
 }
 function search() {
+  print('Searching...');
   NRF.findDevices(function(devs) {
     var chosen, newDevs = [];
     devs.forEach(dev => {
@@ -50,6 +52,7 @@ setInterval(function() {
   } catch(e) {
     print("err:",e);
   }
-}, 10000);
+}, 12000);
 search();
+Terminal.setConsole();
 
