@@ -13,7 +13,7 @@ function flashDevice(device) {
   then( function() {
     print('Upload code');
     let tz = require('Storage').readJSON('setting.json',1).timezone;
-    return require("ble_simple_uart").write(device, `\x10Terminal.setConsole(1);setTime(${getTime()});E.setTimeZone(${tz});(s=>s&&(s.timezone=${tz},require('Storage').write('setting.json',s)))(require('Storage').readJSON('setting.json',1));NRF.sleep();if (process.env.VERSION.replace(".",0).replace("v",".")<2.27) E.showMessage("OLD\\nFIRMWARE"); else if(require("Storage").list().length<10 || ((require("Storage").readJSON("boot.info",1)||{}).version < 0.65)){E.showMessage("Factory\\nReset...");Bangle.factoryReset(true);E.reboot();} else { require('Storage').writeJSON('welcome.json',{welcomed: false});E.showMessage("Loading Test...");Bangle.setPollInterval(800);Bangle.off=Bangle.softOff;Bangle.showTestScreen();}\n`);
+    return require("ble_simple_uart").write(device, `\x10Terminal.setConsole(1);setTime(${getTime()});E.setTimeZone(${tz});(s=>s&&(s.timezone=${tz},require('Storage').write('setting.json',s)))(require('Storage').readJSON('setting.json',1));NRF.sleep();if (process.env.VERSION.replace(".",0).replace("v",".")<2.28) E.showMessage("OLD\\nFIRMWARE"); else if(require("Storage").list().length<10 || ((require("Storage").readJSON("boot.info",1)||{}).version < 0.65)){E.showMessage("Factory\\nReset...");Bangle.factoryReset(true);E.reboot();} else { require('Storage').writeJSON('welcome.json',{welcomed: false});E.showMessage("Loading Test...");Bangle.setPollInterval(800);Bangle.off=Bangle.softOff;Bangle.showTestScreen();}\n`);
   }).
   then( function() {
     print('Done!');
