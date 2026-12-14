@@ -2,6 +2,7 @@
   "id": "choozi",
   "name": "Choozi",
   "version": "0.04",
+  "author": "halemmerich",
   "description": "Choose people or things at random using Bangle.js.",
   "icon": "app.png",
   "tags": "tool",
