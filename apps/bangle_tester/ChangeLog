@@ -6,3 +6,4 @@
 0.06: Factory reset if bootloader is old
 0.07: set time and timezone, default to softoff
 0.08: Check for latest version
+0.09: Use bidirectional UART
